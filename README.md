@@ -150,6 +150,8 @@ De plus, les variations saisonnières et les évolutions de la demande peuvent e
 
 -- 6.Si le commercial ne peut rappeler que 30 clients par mois, lesquels ? On préfère en rater quelques-uns que lui faire perdre son temps.
 
+### Les questions 5 et 6 étant très liées, on les traitera dans le même programme
+
 
 
 
