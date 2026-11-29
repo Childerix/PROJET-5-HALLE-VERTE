@@ -46,7 +46,42 @@ Ce projet visa à :
     --> Les doublons supprimés dans les deux datasets
     --> Le winsorize appliqué uniquement dans la colonne (panier_moy_eur)
 
---
+-- 1.Où part vraiment la marchandise jetée ?
+
+-- 2.On soupçonne les petits clients de coûter plus cher qu'ils ne rapportent, livraison comprise. Est-ce que les chiffres le montrent ?
+
+-- 3.Donnez-nous de quoi estimer ce qu'un client va commander, produit par produit.
+
+-- 4.Cette estimation est-elle fiable sur tous les produits, ou y en a-t-il sur lesquels elle se trompe systématiquement ? On a besoin de savoir où lui faire confiance.
+
+-- 5.Un client qui ralentit, on le voit trois mois trop tard. On veut repérer ceux qui sont en train de partir pendant qu'il est encore temps.
+
+
+-- 6.Si le commercial ne peut rappeler que 30 clients par mois, lesquels ? On préfère en rater quelques-uns que lui faire perdre son temps.
+
+
+
+
+
+-- 7.Combien de types de revendeurs a-t-on réellement, et qu'est-ce qui les sépare?
+
+    J'ai trouvé qu'il y a réelement 4 revendeurs.
+    Plusieurs facteurs les séparent:
+
+    // Le nombre de commandes par semaines,
+    // Le gain réel par mois (gains nets en enlevant les invendus) qui explose pour certains revendeurs lors de la saison du produit,
+    // Les invendus qui accroient successivement avec les gains...
+    // Les clients qui se situent majoritairement dans l'intervalle [100,200] euros d'achat variant par produit avec l'intervalle de [10, 20] euros de pertes...
+
+    Toutes ces affirmations démontrées avec des figures...
+
+
+-- 8.a) Quelle politique commerciale pour chaque type — fréquence de livraison, conditions, remises ? 
+
+    8.b) Et lequel supporte une hausse de tarif ?
+
+9. Certaines commandes ne ressemblent à rien de connu. Faut-il les rappeler avant de préparer la palette, et combien d'appels par semaine cela représente-t-il ?
+
 
 
 
