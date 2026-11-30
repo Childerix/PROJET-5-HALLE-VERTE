@@ -46,9 +46,93 @@ Ce projet visa à :
     --> Les doublons supprimés dans les deux datasets
     --> Le winsorize appliqué uniquement dans la colonne (panier_moy_eur)
 
--- 1.Où part vraiment la marchandise jetée ?
 
--- 2.On soupçonne les petits clients de coûter plus cher qu'ils ne rapportent, livraison comprise. Est-ce que les chiffres le montrent ?
+### Question 1 — Identifier l'origine des invendus
+
+**Problématique :**
+
+L'objectif est de déterminer si les invendus sont principalement liés à la saisonnalité des produits ou aux habitudes de commande des clients.
+
+**Méthode utilisée :**
+
+Nous avons commencé par conserver les commandes cohérentes, avec un volume commandé positif et un volume invendu compris entre 0 et le volume commandé.
+
+Nous avons ensuite calculé le taux d'invendus selon plusieurs axes :
+- Par mois, afin d'observer les variations au cours de l'année.
+- Par produit et par mois, afin de repérer les périodes où certains produits génèrent davantage d'invendus.
+- Par type de client, afin de comparer les habitudes des différentes catégories de revendeurs.
+- Par client, afin d'identifier les situations individuelles présentant des taux d'invendus élevés.
+
+Le taux d'invendus est calculé avec la formule suivante :
+
+Taux d'invendus = (Volume invendu / Volume commandé) × 100.
+
+**Pourquoi cette méthode ?**
+
+Cette approche permet de comparer les invendus à plusieurs niveaux et de ne pas se limiter à une moyenne générale. Elle permet notamment de distinguer les variations liées aux périodes et aux produits de celles observées chez certains clients.
+
+**Résultats obtenus :**
+
+- Le taux d'invendus mensuel varie entre **10,72 % en novembre** et **14,91 % en août**.
+- Les différences entre les types de clients connus restent limitées : 12,88 % pour les primeurs, 12,59 % pour les marchés, 12,52 % pour les cantines et 11,75 % pour les restaurants.
+- Certains clients présentent des taux d'invendus élevés. Par exemple, CL4088 atteint 43,01 %, mais ce résultat repose sur seulement deux commandes.
+
+**Conclusion et décision commerciale :**
+
+Les résultats suggèrent que les invendus varient davantage selon les périodes et les produits que selon les grandes catégories de clients. La saisonnalité semble donc jouer un rôle, même si les données ne permettent pas de prouver qu'elle est la cause principale.
+
+Nous recommandons de renforcer le suivi des produits et des périodes présentant les taux d'invendus les plus élevés, puis de surveiller individuellement les clients ayant des taux anormaux avant de modifier leurs conditions commerciales.
+
+---
+
+### Question 2 — Évaluer le poids des petits clients et des livraisons
+
+**Problématique :**
+
+L'objectif est de vérifier si les petits clients génèrent suffisamment de chiffre d'affaires par rapport à l'effort de livraison qu'ils représentent.
+
+**Méthode utilisée :**
+
+Nous avons calculé le chiffre d'affaires généré par chaque client à partir du volume réellement vendu, c'est-à-dire le volume commandé auquel on retire les invendus.
+
+Nous avons ensuite regroupé les clients en quatre catégories selon leur chiffre d'affaires total :
+- Petits clients : les 25 % de clients générant le moins de chiffre d'affaires.
+- Clients intermédiaires 1.
+- Clients intermédiaires 2.
+- Gros clients : les 25 % générant le plus de chiffre d'affaires.
+
+Pour chaque client, nous avons étudié le nombre de commandes, la distance de livraison et le chiffre d'affaires généré par kilomètre.
+
+Le chiffre d'affaires par kilomètre est calculé ainsi :
+
+CA par km = Chiffre d'affaires total / Distance cumulée estimée.
+
+La distance cumulée est estimée en multipliant la distance de livraison par le nombre de commandes, en supposant une livraison par commande.
+
+**Pourquoi cette méthode ?**
+
+Le chiffre d'affaires seul ne suffit pas pour comparer les clients. La prise en compte des distances et du nombre de commandes permet d'obtenir un indicateur supplémentaire sur l'effort de livraison nécessaire pour générer ce chiffre d'affaires.
+
+**Résultats obtenus :**
+
+| Catégorie | CA moyen par client | CA moyen par km |
+|---|---:|---:|
+| Petits clients | 84,95 € | 4,93 € |
+| Clients intermédiaires 1 | 261,17 € | 10,81 € |
+| Clients intermédiaires 2 | 524,79 € | 13,44 € |
+| Gros clients | 1 177,20 € | 29,61 € |
+
+Les petits clients génèrent en moyenne 4,93 € de chiffre d'affaires par kilomètre, contre 29,61 € pour les gros clients. Le chiffre d'affaires par kilomètre des gros clients est donc environ six fois supérieur.
+
+Certains clients présentent également des chiffres d'affaires très faibles malgré les distances parcourues. Par exemple, CL4153 génère 2,28 € de chiffre d'affaires pour une distance de livraison de 40,5 km.
+
+**Conclusion et décision commerciale :**
+
+Les résultats montrent que les petits clients génèrent un chiffre d'affaires nettement plus faible par rapport aux distances de livraison estimées. Ils semblent donc représenter un effort logistique proportionnellement plus important.
+
+Nous recommandons de regrouper les livraisons de ces clients, de mettre en place un montant minimum de commande ou d'adapter les frais de livraison en fonction de la distance.
+
+**Limite de l'analyse :** les fichiers ne contiennent pas le coût réel des produits ni les coûts de livraison (carburant, personnel, véhicule). Il n'est donc pas possible de calculer le bénéfice net ou la rentabilité réelle de chaque client. Le chiffre d'affaires par kilomètre est uniquement un indicateur de comparaison.
 
 
 
