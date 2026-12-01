@@ -114,65 +114,27 @@ Nous avons segmenté les 244 clients en 4 quartiles de 61 clients selon leur CA 
 
 **Gain estimé :** Un ajustement de **10 %** sur les 3 produits les plus volumineux (**carotte**, **pomme de terre**, **tomate**) représente **5 537,2 kg**, soit environ **8 976,13 €** à piloter plus finement.
 
-### Question 4 — Évaluation de la fiabilité des estimations
+### Question 4 – Évaluer la fiabilité des prévisions par produit
 
-**Objectif :**
+**Problématique :** Mesurer la fiabilité des volumes prédits à la question 3 produit par produit sur le jeu de test (139 commandes) afin d'identifier les articles les plus fiables et ceux exposés au risque de surestimation ou de sous-estimation.
 
-Vérifier si la méthode d'estimation utilisée à la question 3 est fiable pour tous les produits ou si certains présentent des écarts plus importants.
+**Synthèse des performances sur le jeu de test (139 commandes) :**
 
-**Méthode choisie :**
+| Produit | Cmd test | Réel moy. (kg) | Prédit moy. (kg) | Biais moy. (kg) | MAE (kg) | Erreur relative | Diagnostic |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Pomme** | 29 | 107,87 | 118,14 | -10,27 | 25,06 | 23,23 % | Surestimation |
+| **Carotte** | 19 | 224,09 | 228,37 | -4,28 | 52,78 | 23,55 % | Surestimation |
+| **Tomate** | 27 | 167,06 | 159,44 | +7,62 | 41,79 | 25,02 % | Sous-estimation |
+| **Salade** | 18 | 150,83 | 162,80 | -11,97 | 44,60 | 29,57 % | Surestimation |
+| **Pomme de terre** | 26 | 159,23 | 186,57 | -27,34 | 51,41 | 32,29 % | Surestimation |
+| **Courgette** | 13 | 134,30 | 179,79 | -45,49 | 53,01 | 39,47 % | Surestimation |
+| **Fraise** | 7 | 34,01 | 75,07 | -41,06 | 50,31 | 147,92 % | Surestimation |
 
-Nous avons utilisé une méthode de validation consistant à retirer successivement un mois des données.
+* **Lecture et limites :** La **pomme** (`23,23 %`) et la **carotte** (`23,55 %`) présentent les erreurs relatives les plus faibles, alors que la **courgette** (`39,47 %`) et la **fraise** (`147,92 %`) sont les moins fiables et nettement surestimées par la régression linéaire (`H = 12,54`, `p = 0,0510` au test de Kruskal-Wallis). Le faible nombre de commandes de test par produit (notamment 7 pour la fraise) impose de croiser ces prévisions avec la veille métier.
 
-Pour chaque mois, nous avons calculé une estimation à partir des onze autres mois, puis comparé cette estimation au volume réellement observé pendant le mois retiré.
+**Décision :** Utiliser la prévision comme base standard sur les produits fiables (**pomme**, **carotte**, **tomate**) et appliquer un **plafond / filtre de validation de l'acheteur** sur **courgette** et **fraise** afin d'éviter de commander des volumes excédentaires.
 
-Cette opération a été répétée pour les douze mois et pour chaque produit.
-
-Nous avons calculé :
-- L'erreur absolue moyenne, exprimée en kilogrammes.
-- L'erreur relative moyenne, exprimée en pourcentage.
-- Le nombre de mois en sous-estimation.
-- Le nombre de mois en surestimation.
-
-**Pourquoi cette méthode ?**
-
-Cette méthode permet de tester les estimations sur des mois qui n'ont pas servi à calculer leur valeur. Elle permet ainsi de mesurer les écarts entre les volumes estimés et les volumes réellement observés.
-
-**Résultats :**
-
-| Produit | Erreur absolue moyenne (kg) | Erreur relative moyenne |
-|---|---:|---:|
-| Tomate | 372,60 | 23,26 % |
-| Salade | 400,10 | 31,16 % |
-| Carotte | 420,64 | 32,98 % |
-| Pomme de terre | 657,99 | 37,54 % |
-| Courgette | 373,19 | 39,30 % |
-| Pomme | 572,78 | 46,88 % |
-| Fraise | 81,04 | 47,85 % |
-
-La tomate est le produit pour lequel la méthode donne les estimations les plus précises, avec une erreur relative moyenne de 23,26 %. À l'inverse, la fraise présente l'erreur relative la plus élevée, avec 47,85 %.
-
-La salade et la carotte présentent également des résultats relativement meilleurs que les autres produits.
-
-**Conclusion et interprétation commerciale :**
-
-La méthode permet d'obtenir une première estimation des besoins, mais les écarts observés montrent qu'elle ne doit pas être considérée comme suffisamment précise pour tous les produits.
-
-Halle Verte peut utiliser ces résultats comme références initiales pour organiser ses approvisionnements. Une attention particulière doit être portée aux fraises et aux pommes, pour lesquelles les estimations sont moins fiables.
-
-Il est également important de surveiller les produits présentant des sous-estimations fréquentes, afin de limiter les risques de rupture de stock.
-
-**Limites :**
-
-L'évaluation repose sur seulement douze mois de données. Elle mesure la fiabilité d'une estimation mensuelle moyenne et ne garantit pas la précision d'une prévision quotidienne.
-
-De plus, les variations saisonnières et les évolutions de la demande peuvent expliquer une partie des écarts observés.
-
-
--- 5.Un client qui ralentit, on le voit trois mois trop tard. On veut repérer ceux qui sont en train de partir pendant qu'il est encore temps.
-
-
--- 6.Si le commercial ne peut rappeler que 30 clients par mois, lesquels ? On préfère en rater quelques-uns que lui faire perdre son temps.
+**Gain estimé :** Réduire de **25 %** les invendus sur les deux produits les moins fiables (**courgette** et **fraise**, soit **3 444,46 €** de pertes annuelles) permet d'économiser **+861,11 €** de perte directe.
 
 ### Les questions 5 et 6 étant très liées, on les traitera dans le même programme
 
