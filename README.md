@@ -47,42 +47,25 @@ Ce projet visa à :
     --> Le winsorize appliqué uniquement dans la colonne (panier_moy_eur)
 
 
-### Question 1 — Identifier l'origine des invendus
+### Question 1 – Identifier l'origine des invendus (Acheteur vs Commercial)
 
-**Problématique :**
+**Problématique :** Déterminer si les invendus proviennent d'une mauvaise anticipation saisonnière des volumes achetés la veille (responsabilité **acheteur**) ou du profil et des conditions de livraison des revendeurs (responsabilité **commerciale et logistique**).
 
-L'objectif est de déterminer si les invendus sont principalement liés à la saisonnalité des produits ou aux habitudes de commande des clients.
+**Diagnostic global (sur 694 commandes valides, après exclusion de 6 commandes incohérentes) :**
+* **Volume invendu :** **12 153,7 kg** sur 98 721,7 kg commandés, soit **12,31 %** de perte en volume.
+* **Impact financier :** **17 750,27 €** de perte sèche, pour **126 197,13 €** de chiffre d'affaires réellement encaissé.
 
-**Méthode utilisée :**
+**Méthode et arbitrage entre les deux hypothèses :**
+Pour comparer à échelle égale l'influence des facteurs saisonniers (`produit`, `mois`) et celle des facteurs commerciaux (`type_client`, `delai_livraison_h`, `distance_livraison_km`, `panier_moyen_eur`), nous avons croisé les taux d'invendus et entraîné une **régression linéaire sur variables standardisées**.
 
-Nous avons commencé par conserver les commandes cohérentes, avec un volume commandé positif et un volume invendu compris entre 0 et le volume commandé.
+| Hypothèse testée | Résultats observés | Verdict |
+| :--- | :--- | :--- |
+| **Piste Commerciale & Logistique** *(clients et livraisons)* | Taux quasi identiques selon le canal (11,75 % en restauration, 12,52 % en cantine, 12,55 % sur les marchés, 12,81 % chez les primeurs). Corrélations négligeables avec le délai de livraison (r = 0,033) et la distance (r = -0,045). Le modèle linéaire additif n'explique que 4,3 % de la variance (R² = 0,043). | **Écartée** |
+| **Piste Acheteur** *(produits et saisonnalité)* | Deux produits concentrent **39,4 % des pertes** (6 992,59 €) : la **pomme de terre** (3 734,45 €, taux de 13,25 %) et la **carotte** (3 258,14 €, taux de 14,91 %). La matrice produit × mois révèle des pics saisonniers marqués : carotte en mai (24,2 %), août (20,5 %) et janvier (20,1 %) ; fraise en octobre (22,4 %) ; pomme de terre en juillet (19,2 %). | **Validée** |
 
-Nous avons ensuite calculé le taux d'invendus selon plusieurs axes :
-- Par mois, afin d'observer les variations au cours de l'année.
-- Par produit et par mois, afin de repérer les périodes où certains produits génèrent davantage d'invendus.
-- Par type de client, afin de comparer les habitudes des différentes catégories de revendeurs.
-- Par client, afin d'identifier les situations individuelles présentant des taux d'invendus élevés.
+**Décision opérationnelle :** Mettre en place un plafond d'achat la veille (réduction de 15 à 20 % des quantités commandées aux fournisseurs par rapport à la moyenne habituelle) sur les couples produit/mois critiques, en ciblant prioritairement la **pomme de terre** et la **carotte**.
 
-Le taux d'invendus est calculé avec la formule suivante :
-
-Taux d'invendus = (Volume invendu / Volume commandé) × 100.
-
-**Pourquoi cette méthode ?**
-
-Cette approche permet de comparer les invendus à plusieurs niveaux et de ne pas se limiter à une moyenne générale. Elle permet notamment de distinguer les variations liées aux périodes et aux produits de celles observées chez certains clients.
-
-**Résultats obtenus :**
-
-- Le taux d'invendus mensuel varie entre **10,72 % en novembre** et **14,91 % en août**.
-- Les différences entre les types de clients connus restent limitées : 12,88 % pour les primeurs, 12,59 % pour les marchés, 12,52 % pour les cantines et 11,75 % pour les restaurants.
-- Certains clients présentent des taux d'invendus élevés. Par exemple, CL4088 atteint 43,01 %, mais ce résultat repose sur seulement deux commandes.
-
-**Conclusion et décision commerciale :**
-
-Les résultats suggèrent que les invendus varient davantage selon les périodes et les produits que selon les grandes catégories de clients. La saisonnalité semble donc jouer un rôle, même si les données ne permettent pas de prouver qu'elle est la cause principale.
-
-Nous recommandons de renforcer le suivi des produits et des périodes présentant les taux d'invendus les plus élevés, puis de surveiller individuellement les clients ayant des taux anormaux avant de modifier leurs conditions commerciales.
-
+**Gain financier attendu :** Réduire de **20 %** les invendus sur ces deux produits génère **+1 398,52 €** d'économie directe sur l'année (et jusqu'à **+1 960,36 €** en élargissant la règle à la tomate).
 ---
 
 ### Question 2 — Évaluer le poids des petits clients et des livraisons
