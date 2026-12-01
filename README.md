@@ -94,43 +94,25 @@ Nous avons segmenté les 244 clients en 4 quartiles de 61 clients selon leur CA 
 **Gain financier attendu :** Diviser par deux la fréquence de livraison du quartile Q1 permet d'économiser **1 048,9 km** sur l'année (soit **+2 097,90 €** d'économie logistique estimée à 1 €/km A/R) et porte la moyenne des ratios `ca_par_km` du segment de **5,12 €/km** à **10,23 €/km**.
 
 
-### Question 3 — Estimation des quantités commandées par produit
+### Question 3 – Prévoir les quantités commandées par produit et profil client
 
-**Objectif :**
+**Problématique :** Estimer les volumes commandés (`volume_kg`) selon le produit, la saisonnalité, le prix et le profil du client afin d'aider l'acheteur à anticiper ses besoins d'approvisionnement.
 
-Estimer les quantités de produits que Halle Verte doit prévoir afin de mieux organiser ses approvisionnements et limiter les risques de rupture ou de surstock.
+**Performance du modèle (sur 694 commandes valides : 555 en entraînement, 139 en test) :**
+* **Qualité prédictive sur le jeu test :** **$R^2 = 0,756$**, erreur absolue moyenne (**MAE**) de **43,44 kg** et **RMSE** de **62,05 kg**.
+* **Principaux déterminants (coefficients standardisés) :** Le volume commandé est surtout tiré à la baisse par le **prix au kg** (`-124,705`) et tiré à la hausse par le **panier moyen client** (`+76,968`), l'effet produit **fraise** (`+70,416`) et la **fréquence de commandes par semaine** (`+65,061`).
 
-**Méthode choisie :**
+**Synthèse par produit et levier de pré-commande :**
 
-Nous avons regroupé les commandes par produit et par mois, puis calculé le volume total commandé pour chaque produit au cours de chaque mois.
+| Produit / Périmètre | Rôle dans l'analyse | Lecture des résultats |
+| :--- | :--- | :--- |
+| **Carotte, pomme de terre, tomate** | Top 3 en volume commandé | Concentrent les plus gros tonnages (**55 372,0 kg** cumulés) avec une bonne proximité entre volume moyen réel et prédit sur le graphique. |
+| **Fraise** | Produit à fort prix unitaire | Écart visible entre prédit et réel sur le graphique comparatif (effet prix au kg vs indicatrice produit), à traiter avec prudence. |
+| **Limite méthodologique** | Granularité temporelle | Les données comportent le mois et non la date exacte du jour, ce qui limite la précision d'une prévision quotidienne stricte. |
 
-Nous avons ensuite calculé la moyenne mensuelle sur les 12 mois disponibles pour obtenir une estimation du volume moyen à prévoir pour chaque produit.
+**Décision :** S'appuyer sur la prévision par produit et profil client comme base de pré-commande pour calibrer les quantités achetées la veille sur les produits à fort volume.
 
-Les commandes dont le volume est nul ou négatif ont été écartées du calcul.
-
-**Pourquoi cette méthode ?**
-
-La moyenne mensuelle permet d'obtenir une référence simple et compréhensible pour comparer les besoins en produits. Elle est adaptée à la granularité des données disponibles, qui permettent une analyse mensuelle.
-
-**Résultats :**
-
-| Produit | Volume mensuel moyen estimé |
-|---|---:|
-| Pomme de terre | 1 752,81 kg |
-| Tomate | 1 602,02 kg |
-| Salade | 1 283,88 kg |
-| Carotte | 1 275,27 kg |
-| Pomme | 1 221,82 kg |
-| Courgette | 949,59 kg |
-| Fraise | 169,36 kg |
-
-La pomme de terre et la tomate représentent les volumes mensuels moyens les plus importants. La fraise présente le volume moyen le plus faible.
-
-Ces résultats peuvent servir de référence pour planifier les approvisionnements, tout en tenant compte des variations de la demande.
-
-**Limite :**
-
-Le fichier des commandes contient uniquement une colonne « mois » et aucune date précise. Il n'est donc pas possible de réaliser une véritable prévision des commandes du lendemain. Les résultats constituent des estimations mensuelles basées sur l'historique disponible.
+**Gain estimé :** Un ajustement de **10 %** sur les 3 produits les plus volumineux (**carotte**, **pomme de terre**, **tomate**) représente **5 537,2 kg**, soit environ **8 976,13 €** à piloter plus finement.
 
 ### Question 4 — Évaluation de la fiabilité des estimations
 
