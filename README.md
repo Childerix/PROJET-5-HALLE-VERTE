@@ -68,55 +68,30 @@ Pour comparer à échelle égale l'influence des facteurs saisonniers (`produit`
 **Gain financier attendu :** Réduire de **20 %** les invendus sur ces deux produits génère **+1 398,52 €** d'économie directe sur l'année (et jusqu'à **+1 960,36 €** en élargissant la règle à la tomate).
 ---
 
-### Question 2 — Évaluer le poids des petits clients et des livraisons
+### Question 2 – Évaluer la rentabilité des petits clients et l'effort de livraison
 
-**Problématique :**
+**Problématique :** Vérifier si les petits clients génèrent suffisamment de chiffre d'affaires réel au regard des kilomètres parcourus pour les livrer, afin d'arbitrer entre maintien en l'état, livraison groupée ou seuil minimum de commande.
 
-L'objectif est de vérifier si les petits clients génèrent suffisamment de chiffre d'affaires par rapport à l'effort de livraison qu'ils représentent.
+**Diagnostic global (sur 244 clients actifs issus des 694 commandes valides, pour 126 197,13 € de CA réel et 14 262,2 km cumulés) :**
+* **CA moyen par client :** **517,20 €** (médiane : **377,75 €**), avec une forte concentration sur les gros revendeurs.
+* **Efficacité logistique globale :** **14,84 €/km** en moyenne sur l'ensemble des clients.
 
-**Méthode utilisée :**
+**Méthode et comparaison des 4 quartiles de chiffre d'affaires :**
+Nous avons segmenté les 244 clients en 4 quartiles de 61 clients selon leur CA réel, calculé le ratio **CA par kilomètre** (`ca_par_km`), testé l'écart entre Q1 et Q4 par un test de **Mann-Whitney** et entraîné une **régression linéaire standardisée** ($R^2 = 0,445$) pour identifier les principaux déterminants de l'efficacité kilométrique.
 
-Nous avons calculé le chiffre d'affaires généré par chaque client à partir du volume réellement vendu, c'est-à-dire le volume commandé auquel on retire les invendus.
+| Segment client (quartile) | Clients | CA moyen (€) | Commandes moy. | Distance moy. (km) | Km cumulés | CA moyen / km | Taux invendu moy. |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Petits clients (Q1)** | 61 | 89,27 € | 1,74 | 21,06 km | 2 097,9 km | 5,12 €/km | 12,63 % |
+| **Intermédiaires bas (Q2)** | 61 | 264,42 € | 2,39 | 23,56 km | 3 489,6 km | 10,85 €/km | 10,59 % |
+| **Intermédiaires haut (Q3)** | 61 | 530,02 € | 3,21 | 20,02 km | 3 969,2 km | 13,64 €/km | 12,95 % |
+| **Gros clients (Q4)** | 61 | 1 185,10 € | 4,03 | 18,61 km | 4 705,5 km | 29,77 €/km | 11,66 % |
 
-Nous avons ensuite regroupé les clients en quatre catégories selon leur chiffre d'affaires total :
-- Petits clients : les 25 % de clients générant le moins de chiffre d'affaires.
-- Clients intermédiaires 1.
-- Clients intermédiaires 2.
-- Gros clients : les 25 % générant le plus de chiffre d'affaires.
+* **Écart statistique et déterminants :** Les petits clients (Q1) pèsent **4,31 %** du CA total mais **14,71 %** des kilomètres cumulés, avec une efficacité très inférieure à celle des gros clients (5,12 €/km contre 29,77 €/km ; $U = 325,0$, $p = 3,84 \times 10^{-15}$). Dans la régression standardisée ($R^2 = 0,445$), la **distance de livraison** (`-8,6778`) pénalise le plus le CA/km, tandis que le **panier moyen** (`+8,1185`) et le segment **restaurant** (`+3,9149`) l'améliorent.
+* **Limite des données :** Les coûts d'achat et les frais réels de transport ne figurent pas dans les tables ; à titre indicatif, sous une hypothèse prudente de **1,00 €/km aller-retour**, **26 clients sur 244** ont un CA inférieur au coût estimé de leurs tournées.
 
-Pour chaque client, nous avons étudié le nombre de commandes, la distance de livraison et le chiffre d'affaires généré par kilomètre.
+**Décision commerciale :** Instaurer un **seuil minimum de commande** (franco de port) ou **regrouper les livraisons (1 passage sur 2)** pour les petits clients les plus éloignés, avec un forfait livraison si le seuil n'est pas atteint.
 
-Le chiffre d'affaires par kilomètre est calculé ainsi :
-
-CA par km = Chiffre d'affaires total / Distance cumulée estimée.
-
-La distance cumulée est estimée en multipliant la distance de livraison par le nombre de commandes, en supposant une livraison par commande.
-
-**Pourquoi cette méthode ?**
-
-Le chiffre d'affaires seul ne suffit pas pour comparer les clients. La prise en compte des distances et du nombre de commandes permet d'obtenir un indicateur supplémentaire sur l'effort de livraison nécessaire pour générer ce chiffre d'affaires.
-
-**Résultats obtenus :**
-
-| Catégorie | CA moyen par client | CA moyen par km |
-|---|---:|---:|
-| Petits clients | 84,95 € | 4,93 € |
-| Clients intermédiaires 1 | 261,17 € | 10,81 € |
-| Clients intermédiaires 2 | 524,79 € | 13,44 € |
-| Gros clients | 1 177,20 € | 29,61 € |
-
-Les petits clients génèrent en moyenne 4,93 € de chiffre d'affaires par kilomètre, contre 29,61 € pour les gros clients. Le chiffre d'affaires par kilomètre des gros clients est donc environ six fois supérieur.
-
-Certains clients présentent également des chiffres d'affaires très faibles malgré les distances parcourues. Par exemple, CL4153 génère 2,28 € de chiffre d'affaires pour une distance de livraison de 40,5 km.
-
-**Conclusion et décision commerciale :**
-
-Les résultats montrent que les petits clients génèrent un chiffre d'affaires nettement plus faible par rapport aux distances de livraison estimées. Ils semblent donc représenter un effort logistique proportionnellement plus important.
-
-Nous recommandons de regrouper les livraisons de ces clients, de mettre en place un montant minimum de commande ou d'adapter les frais de livraison en fonction de la distance.
-
-**Limite de l'analyse :** les fichiers ne contiennent pas le coût réel des produits ni les coûts de livraison (carburant, personnel, véhicule). Il n'est donc pas possible de calculer le bénéfice net ou la rentabilité réelle de chaque client. Le chiffre d'affaires par kilomètre est uniquement un indicateur de comparaison.
-
+**Gain financier attendu :** Diviser par deux la fréquence de livraison du quartile Q1 permet d'économiser **1 048,9 km** sur l'année (soit **+2 097,90 €** d'économie logistique estimée à 1 €/km A/R) et porte la moyenne des ratios `ca_par_km` du segment de **5,12 €/km** à **10,23 €/km**.
 
 
 ### Question 3 — Estimation des quantités commandées par produit
