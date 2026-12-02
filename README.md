@@ -177,5 +177,3 @@ Nous avons segmenté les 244 clients en 4 quartiles de 61 clients selon leur CA 
 - math: pour les arrondis,
 - winsorize de scipy.stats pour écraser les valeurs abberrantes et remplacer par la valeur 
   maximale avant celle considérée comme abberrante avec un seuil de 95% ici...
-
-
